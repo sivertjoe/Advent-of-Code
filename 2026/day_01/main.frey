@@ -1,0 +1,84 @@
+import "libs/file";
+import "libs/vec";
+import "libs/map";
+import "libs/io";
+import "libs/time";
+
+let atoi = extern (s: *u8) -> Int;
+let parse = (input: Vec<String>) -> Map<Int, Int> {
+    let map: Map<Int, Int>; 
+    map.init();
+
+    let i = 0;
+    while i < input.len {
+        let elem = input.get(i);
+        let s = atoi(elem.data);
+        
+        match map.get(s) {
+            Some(n) -> {
+                map.insert(s, n + 1);
+            },
+            None -> {
+                map.insert(s, 1);
+            }
+        };
+
+        i = i + 1;
+    }
+    map
+};
+
+let solve = (input: Vec<String>, key: ((Int, Int)) -> Int) -> Int {
+    let map = parse(input);
+    defer map.destroy();
+
+    map
+        |> iter()
+        |> sort_by_key(key)
+        |> take(3)
+        |> map({ x : x.0 })
+        |> mul()
+        |> unwrap_or(-1)
+};
+
+let task_one = (input: Vec<String>) -> Int {
+    solve(input, { x : -x.1 })
+};
+
+let task_two = (input: Vec<String>) -> Int {
+    solve(input, { x : x.1 })
+};
+
+let main = () -> Int {
+    match read_lines("input") {
+        Ok(lines) -> {
+            time(One, task_one, lines);
+            time(Two, task_two, lines);
+
+        },
+        Err(err) -> {
+            return -1;
+        }
+    };
+    0
+};
+
+let Task = enum {
+    One,
+    Two
+};
+
+let time = (task: Task, f: ($X) -> $U, arg: X) {
+    let t0 = now_ms();
+    let res = f(arg);
+    let t1 = now_ms();
+    let elapsed = t1 - t0;
+    match task {
+        One -> {
+            print("(%ms)\tTask one: \x1b[0;34;34m%\x1b[0m\n", elapsed, res);
+        },
+        Two -> {
+            print("(%ms)\tTask two: \x1b[0;33;10m%\x1b[0m\n", elapsed, res);
+        }
+    };
+};
