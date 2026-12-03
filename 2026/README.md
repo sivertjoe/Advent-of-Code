@@ -2,4 +2,4 @@
 
 * day 1: frey :ear_of_rice:
 * day 2: [BQN](https://mlochbaum.github.io/BQN/) :flying_saucer:
-
+* day 3: [Prolog](https://en.wikipedia.org/wiki/Prolog) :owl:
