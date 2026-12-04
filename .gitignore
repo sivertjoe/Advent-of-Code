@@ -12,3 +12,5 @@
 **/*.pdb
 **/.languages.toml
 **/.parse.toml
+**/*.o
+**/*.hi
