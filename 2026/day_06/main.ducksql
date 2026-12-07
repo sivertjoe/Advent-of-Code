@@ -1,0 +1,153 @@
+.mode list
+.headers off
+
+INSTALL duckpgq FROM community;
+LOAD duckpgq;
+
+SET active_grammar_extensions = ['duckpgq'];
+SET threads = 8;
+SET preserve_insertion_order = false;
+
+
+CREATE TABLE Node (
+    id INT PRIMARY KEY,
+    is_corner BOOLEAN DEFAULT false
+);
+
+CREATE TABLE Edge (
+    id_1 INT,
+    id_2 INT
+);
+
+
+INSERT INTO Edge
+WITH connections AS (
+    SELECT
+        id AS id_1,
+        unnest(string_split(neighbors, ','))::INT AS id_2
+    FROM read_csv(
+        'input',
+        delim = '-',
+        header = false,
+        columns = {
+            'id': 'INT',
+            'neighbors': 'VARCHAR'
+        }
+    )
+)
+SELECT id_1, id_2 FROM connections
+UNION
+SELECT id_2, id_1 FROM connections;
+
+INSERT INTO Node (id)
+SELECT DISTINCT id_1
+FROM Edge;
+
+
+UPDATE Node
+SET is_corner = true
+WHERE id IN (
+    SELECT id_1
+    FROM Edge
+    GROUP BY id_1
+    HAVING COUNT(*) = 2
+);
+
+
+-- Property graph
+CREATE PROPERTY GRAPH network
+VERTEX TABLES (
+    Node
+)
+EDGE TABLES (
+    Edge
+        SOURCE KEY (id_1) REFERENCES Node (id)
+        DESTINATION KEY (id_2) REFERENCES Node (id)
+);
+
+
+CREATE MACRO print_result(task, result) AS
+    printf(
+        '%-8sTask %s: %s',
+        format(
+            '({}ms)',
+            epoch_ms(current_timestamp) - getvariable('start_time')
+        ),
+        task,
+        result::VARCHAR
+    );
+
+
+-- ============================================================
+-- Part One
+-- ============================================================
+
+SET VARIABLE start_time = epoch_ms(current_timestamp);
+
+SET VARIABLE result = (
+    SELECT destination
+    FROM GRAPH_TABLE (
+        network
+        MATCH p = ANY SHORTEST
+            (a:Node WHERE a.is_corner)-[k:Edge]->+(b:Node)
+        COLUMNS (
+            b.id AS destination,
+            path_length(p) AS distance
+        )
+    )
+    GROUP BY destination
+    ORDER BY MAX(distance)
+    LIMIT 1
+);
+
+SELECT print_result('one', getvariable('result'));
+
+
+-- ============================================================
+-- Part Two
+-- ============================================================
+
+SET VARIABLE start_time = epoch_ms(current_timestamp);
+
+SET VARIABLE result = (
+    WITH distances AS (
+        SELECT *
+        FROM GRAPH_TABLE (
+            network
+            MATCH p = ANY SHORTEST
+                (a:Node WHERE a.is_corner)-[k:Edge]->+
+                (b:Node WHERE b.id IN (1, 2, 3, 2026))
+            COLUMNS (
+                a.id AS corner,
+                b.id AS destination,
+                path_length(p) AS distance
+            )
+        )
+        WHERE corner <> destination
+
+        UNION ALL
+
+        SELECT id, id, 0
+        FROM Node
+        WHERE is_corner
+          AND id IN (1, 2, 3, 2026)
+    ),
+    corners AS (
+        SELECT
+            corner,
+            MAX(distance) FILTER (WHERE destination = 1)    AS d1,
+            MAX(distance) FILTER (WHERE destination = 2)    AS d2,
+            MAX(distance) FILTER (WHERE destination = 3)    AS d3,
+            MAX(distance) FILTER (WHERE destination = 2026) AS dt
+        FROM distances
+        GROUP BY corner
+    )
+    SELECT format(
+        '{},{}',
+        47 + SUM(SIGN(d3 - d1) * (dt - d1)) // 4,
+        30 + SUM(SIGN(d2 - d1) * (dt - d1)) // 4
+    )
+    FROM corners
+);
+
+SELECT print_result('two', getvariable('result'));
