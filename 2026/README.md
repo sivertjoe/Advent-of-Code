@@ -7,4 +7,4 @@
 * day 5: [Raku](https://raku.org/) :butterfly:
 * day 6: [DuckDB](https://duckdb.org/) :duck:
 * day 7: [Python](https://www.python.org/) :snake:
-* day 8: [Curry](https://www.curry-lang.org/) :cury:
+* day 8: [Curry](https://www.curry-lang.org/) :curry:
