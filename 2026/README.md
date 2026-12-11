@@ -8,4 +8,4 @@
 * day 6: [DuckDB](https://duckdb.org/) :duck:
 * day 7: [Python](https://www.python.org/) :snake:
 * day 8: [Curry](https://www.curry-lang.org/) :curry:
-* day 11: [Racket](http://racket-lang.org/) :badminton_racquet_and_shuttlecock:
+* day 11: [Racket](http://racket-lang.org/) :badminton:
