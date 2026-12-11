@@ -116,7 +116,7 @@
     (add1 (- (cdr r) (car r)))))
 
 (define (task-one input)
-  (do (parse-input input) 412))
+  (do (parse-input input) 2026))
 
 (define (task-two input)
   (undo (parse-input input) 2026))
