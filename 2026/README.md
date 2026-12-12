@@ -11,3 +11,4 @@
 * day 9: [Rust](https://www.rust-lang.org/) :crab:
 * day 10: [Rust](https://www.rust-lang.org/) :crab:
 * day 11: [Racket](http://racket-lang.org/) :badminton:
+* day 12: [Rust](https://www.rust-lang.org/) :crab:
